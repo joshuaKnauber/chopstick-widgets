@@ -1,0 +1,300 @@
+{
+  "id": "map-it",
+  "name": "Map It",
+  "description": "After you copy a restaurant name or address in Chrome, offers to open it in Google Maps and shows the drive time from home.",
+  "author": "joshuaKnauber",
+  "version": "1.0.0",
+  "icon": "icon.png",
+  "show_when": {
+    "app": "com.google.Chrome",
+    "mapclip.place": {
+      "matches": "."
+    }
+  },
+  "watch": [
+    {
+      "script": "clip.sh",
+      "on": [
+        "clipboard"
+      ],
+      "as": "mapclip"
+    },
+    {
+      "script": "home.sh",
+      "on": [
+        "file:home.json"
+      ],
+      "as": "maphome"
+    }
+  ],
+  "initial": "found",
+  "opens_at": "home",
+  "states": {
+    "found": {
+      "compact": {
+        "leading": {
+          "symbol": "mappin.and.ellipse",
+          "tint": "red"
+        },
+        "trailing": {
+          "text": "{{mapclip.place}}"
+        }
+      },
+      "expanded": {
+        "size": "compact",
+        "header": {
+          "symbol": "mappin.and.ellipse",
+          "tint": "red",
+          "title": "{{mapclip.place}}"
+        },
+        "blocks": [
+          {
+            "text": "{{mapclip.travel}}",
+            "style": "title"
+          },
+          {
+            "note": "{{mapclip.detail}}"
+          },
+          {
+            "row": [
+              {
+                "button": {
+                  "symbol": "map.fill",
+                  "label": "Open in Maps",
+                  "style": "filled",
+                  "tint": "red",
+                  "do": [
+                    {
+                      "open_url": "{{mapclip.maps_url}}"
+                    },
+                    "dismiss"
+                  ]
+                }
+              },
+              {
+                "button": {
+                  "symbol": "arrow.triangle.turn.up.right.diamond",
+                  "label": "Directions",
+                  "do": [
+                    {
+                      "open_url": "{{mapclip.dir_url}}"
+                    },
+                    "dismiss"
+                  ]
+                }
+              },
+              "spacer"
+            ]
+          }
+        ]
+      },
+      "keys": [
+        {
+          "key": "return",
+          "label": "Open in Maps",
+          "do": [
+            {
+              "open_url": "{{mapclip.maps_url}}"
+            },
+            "dismiss"
+          ]
+        },
+        {
+          "key": "cmd+return",
+          "label": "Directions",
+          "do": [
+            {
+              "open_url": "{{mapclip.dir_url}}"
+            },
+            "dismiss"
+          ]
+        }
+      ],
+      "dismiss_after": 8
+    },
+    "home": {
+      "open": true,
+      "compact": {
+        "leading": {
+          "symbol": "mappin.and.ellipse",
+          "tint": "red"
+        },
+        "trailing": {
+          "text": "Map It"
+        }
+      },
+      "expanded": {
+        "size": "compact",
+        "header": {
+          "symbol": "house.fill",
+          "tint": "red",
+          "title": "Home for travel times"
+        },
+        "blocks": [
+          {
+            "note": "Copy a restaurant or address in Chrome to map it."
+          },
+          {
+            "input": {
+              "placeholder": "Your home address…",
+              "value": "{{maphome.address}}",
+              "do": [
+                {
+                  "set": {
+                    "home_input": "{{item.text}}"
+                  }
+                },
+                {
+                  "run": "sethome.sh",
+                  "while": "saving",
+                  "then": "saved",
+                  "else": "failed"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "saving": {
+      "compact": {
+        "leading": {
+          "symbol": "house.fill",
+          "tint": "red"
+        },
+        "trailing": "spinner"
+      },
+      "expanded": {
+        "size": "compact",
+        "header": {
+          "symbol": "house.fill",
+          "tint": "red",
+          "title": "Finding your address…"
+        },
+        "blocks": [
+          {
+            "note": "{{home_input}}"
+          }
+        ]
+      }
+    },
+    "saved": {
+      "compact": {
+        "leading": {
+          "symbol": "house.fill",
+          "tint": "green"
+        },
+        "trailing": {
+          "text": "Home set"
+        }
+      },
+      "expanded": {
+        "size": "compact",
+        "header": {
+          "symbol": "checkmark.circle.fill",
+          "tint": "green",
+          "title": "Home saved"
+        },
+        "blocks": [
+          {
+            "text": "{{result.address}}",
+            "style": "body"
+          },
+          {
+            "note": "Found as {{result.found}}"
+          }
+        ]
+      },
+      "dismiss_after": 3
+    },
+    "failed": {
+      "compact": {
+        "leading": {
+          "symbol": "exclamationmark.triangle.fill",
+          "tint": "orange"
+        }
+      },
+      "expanded": {
+        "size": "compact",
+        "header": {
+          "symbol": "exclamationmark.triangle.fill",
+          "tint": "orange",
+          "title": "Couldn’t set home"
+        },
+        "blocks": [
+          {
+            "note": "{{error | Address not found}}"
+          },
+          {
+            "button": {
+              "label": "Try again",
+              "do": [
+                {
+                  "go": "home"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  "commands": {
+    "open_home": {
+      "description": "Show Map It's home address setting.",
+      "phrase": "Map It home address",
+      "do": [
+        {
+          "go": "home"
+        }
+      ]
+    },
+    "set_home": {
+      "description": "Set the home address Map It measures drive times from.",
+      "phrase": "Map It home is {address}",
+      "inputs": {
+        "address": {
+          "type": "string",
+          "description": "Home street address"
+        }
+      },
+      "do": [
+        {
+          "set": {
+            "home_input": "{{input.address}}"
+          }
+        },
+        {
+          "run": "sethome.sh",
+          "while": "saving",
+          "then": "saved",
+          "else": "failed"
+        }
+      ]
+    }
+  },
+  "preview": {
+    "states": [
+      "found",
+      "home",
+      "saved"
+    ],
+    "data": {
+      "mapclip": {
+        "place": "Blue Lantern Noodle Bar",
+        "travel": "14 min drive",
+        "detail": "6.2 km from home · Blue Lantern Noodle Bar, Market Street",
+        "maps_url": "https://www.google.com/maps/search/?api=1&query=Blue%20Lantern%20Noodle%20Bar",
+        "dir_url": "https://www.google.com/maps/dir/?api=1&destination=Blue%20Lantern%20Noodle%20Bar"
+      },
+      "maphome": {
+        "address": "221 Elm Street, Springfield"
+      },
+      "home_input": "221 Elm Street, Springfield",
+      "result": {
+        "address": "221 Elm Street, Springfield",
+        "found": "221, Elm Street, Springfield"
+      }
+    }
+  }
+}
