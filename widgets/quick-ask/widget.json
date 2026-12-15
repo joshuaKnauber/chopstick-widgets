@@ -1,0 +1,223 @@
+{
+  "id": "quick-ask",
+  "name": "Quick Ask",
+  "description": "Ask your coding agent a question and read its answer right in the notch, with follow-ups.",
+  "author": "linacharara16",
+  "version": "1.0.0",
+  "icon": "icon.png",
+  "initial": "ask",
+  "states": {
+    "ask": {
+      "open": true,
+      "compact": {
+        "leading": {
+          "symbol": "sparkles",
+          "tint": "{{agent_color}}"
+        }
+      },
+      "expanded": {
+        "size": "wide",
+        "blocks": [
+          {
+            "input": {
+              "placeholder": "Ask {{agent_name | your agent}}…",
+              "do": [
+                {
+                  "ask": "{{item.text}}",
+                  "stream_to": "agent",
+                  "while": "working",
+                  "then": "answered",
+                  "else": "failed"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "working": {
+      "stays_on_click_outside": true,
+      "compact": {
+        "leading": {
+          "chopsticks": {
+            "tint": "{{agent_color}}"
+          }
+        },
+        "trailing": {
+          "text": "Thinking…"
+        }
+      },
+      "expanded": {
+        "size": "wide",
+        "blocks": [
+          {
+            "text": "{{agent.question}}",
+            "style": "caption",
+            "tint": "gray",
+            "lines": 2
+          },
+          {
+            "markdown": "{{agent.reply}}",
+            "lines": 18
+          },
+          {
+            "row": [
+              {
+                "chopsticks": {
+                  "tint": "{{agent_color}}"
+                }
+              },
+              {
+                "text": "{{agent.tool | Thinking…}}",
+                "style": "caption"
+              }
+            ],
+            "align": "center",
+            "spacing": "tight"
+          }
+        ]
+      }
+    },
+    "answered": {
+      "stays_on_click_outside": true,
+      "compact": {
+        "leading": {
+          "symbol": "sparkles",
+          "tint": "{{agent_color}}"
+        },
+        "trailing": {
+          "symbol": "checkmark.circle.fill",
+          "tint": "green"
+        }
+      },
+      "expanded": {
+        "size": "wide",
+        "blocks": [
+          {
+            "text": "{{agent.question}}",
+            "style": "caption",
+            "tint": "gray",
+            "lines": 2
+          },
+          {
+            "markdown": "{{agent.reply}}",
+            "lines": 18
+          },
+          {
+            "input": {
+              "placeholder": "Follow up…",
+              "do": [
+                {
+                  "ask": "{{item.text}}",
+                  "stream_to": "agent",
+                  "while": "working",
+                  "then": "answered",
+                  "else": "failed"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "keys": [
+        {
+          "key": "cmd+c",
+          "label": "Copy answer",
+          "when": "nothing_copied",
+          "do": [
+            {
+              "copy": "{{agent.reply}}"
+            }
+          ]
+        },
+        {
+          "key": "cmd+n",
+          "label": "New question",
+          "do": [
+            "start_over"
+          ]
+        }
+      ]
+    },
+    "failed": {
+      "compact": {
+        "leading": {
+          "symbol": "exclamationmark.triangle",
+          "tint": "orange"
+        }
+      },
+      "expanded": {
+        "size": "wide",
+        "blocks": [
+          {
+            "text": "Couldn't get an answer",
+            "style": "title"
+          },
+          {
+            "note": "{{agent.error | Something went wrong.}}"
+          },
+          {
+            "input": {
+              "placeholder": "Try again…",
+              "do": [
+                {
+                  "ask": "{{item.text}}",
+                  "stream_to": "agent",
+                  "while": "working",
+                  "then": "answered",
+                  "else": "failed"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  "commands": {
+    "ask": {
+      "description": "Ask the coding agent a question and show the answer in the notch.",
+      "phrase": "Quick ask {question}",
+      "inputs": {
+        "question": {
+          "type": "string",
+          "description": "The question to ask"
+        }
+      },
+      "do": [
+        {
+          "ask": "{{input.question}}",
+          "stream_to": "agent",
+          "while": "working",
+          "then": "answered",
+          "else": "failed"
+        }
+      ]
+    },
+    "new": {
+      "description": "Start a fresh question.",
+      "phrase": "New quick ask",
+      "do": [
+        "start_over"
+      ]
+    }
+  },
+  "preview": {
+    "states": [
+      "ask",
+      "working",
+      "answered",
+      "failed"
+    ],
+    "data": {
+      "agent_name": "Claude",
+      "agent_color": "#D97757",
+      "agent": {
+        "question": "How do I undo my last git commit but keep the changes?",
+        "reply": "Run `git reset --soft HEAD~1`. The commit is removed, but **your changes stay staged**, ready to edit and commit again.",
+        "tool": "Thinking…",
+        "error": "The agent isn't reachable right now."
+      }
+    }
+  }
+}
